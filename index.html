@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Chronicles of Sweet Potato — Always Sweet 16</title>
+<style>
+  :root {
+    --cream: #fdf8f3;
+    --parchment: #f1e2c3;
+    --paper: #fffaf0;
+    --terracotta: #b8232f;
+    --terracotta-dark: #7d1a22;
+    --forest: #1f5c3a;
+    --forest-light: #3f8a5a;
+    --ink: #3b2f25;
+    --muted: #7a6a5a;
+    --gold: #d9a441;
+    --shadow: 0 6px 18px rgba(80, 50, 20, 0.15);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; min-height: 100%; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1rem;
+    color: var(--ink);
+    line-height: 1.6;
+    background:
+      radial-gradient(circle at 15% 5%, #ffffff 0, transparent 40%),
+      radial-gradient(circle at 90% 90%, #e4f1e7 0, transparent 45%),
+      var(--cream);
+  }
+
+  h1, h2, h3 {
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    color: var(--forest);
+    line-height: 1.2;
+    margin: 0 0 0.5em;
+  }
+  h1 { font-size: clamp(2rem, 6vw, 3.1rem); }
+  h2 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); }
+  h3 { font-size: 1.3rem; }
+
+  p { margin: 0 0 1em; }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 18px 80px;
+  }
+
+  /* ---------- Progress bar ---------- */
+  .chapter-bar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 0 0;
+    flex-wrap: wrap;
+  }
+  .chapter-bar span {
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--parchment);
+    background: var(--paper);
+    color: var(--muted);
+  }
+  .chapter-bar span.current {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #fff;
+  }
+
+  /* ---------- Screens & transitions ---------- */
+  .screen[hidden] { display: none !important; }
+
+  .screen.enter {
+    animation: pageIn 0.6s ease both;
+  }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateX(28px) rotate(0.4deg); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .paper {
+    background: var(--paper);
+    border: 1px solid var(--parchment);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 26px 22px;
+    margin-bottom: 22px;
+  }
+
+  .btn {
+    display: inline-block;
+    font: inherit;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: none;
+    background: var(--terracotta);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--terracotta-dark);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--terracotta-dark); }
+  .btn:focus-visible, .dot:focus-visible, input:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .btn.secondary {
+    background: var(--forest);
+    box-shadow: 0 4px 0 #1f3f30;
+  }
+  .btn.ghost {
+    background: transparent;
+    color: var(--forest);
+    box-shadow: none;
+    border: 2px solid var(--forest);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+  }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    text-align: center;
+    padding-top: 12px;
+  }
+  /* Keep the title on one line: it shrinks with the screen width. */
+  .cover h1 {
+    font-size: min(2.6rem, calc((100vw - 52px) / 17));
+    white-space: nowrap;
+  }
+  .cover .kicker {
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: var(--terracotta-dark);
+    margin-bottom: 4px;
+  }
+  .cover .subtitle {
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin-bottom: 18px;
+  }
+  .cover svg.art {
+    width: min(260px, 70vw);
+    height: auto;
+    margin: 8px auto 14px;
+    display: block;
+  }
+  .cover svg.art {
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .cover svg.art:focus-visible { outline: 3px solid var(--gold); }
+  .cover .tap-hint {
+    color: var(--muted);
+    font-style: italic;
+    margin: -8px 0 12px;
+  }
+  .cover svg.art.dancing .dancer {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: dance 1.6s ease-in-out infinite;
+  }
+  @keyframes dance {
+    0%, 50%, 100% { transform: translate(0, 0) rotate(0); }
+    25%           { transform: translate(-14px, -18px) rotate(-10deg); }
+    75%           { transform: translate(14px, -18px) rotate(10deg); }
+  }
+
+  /* ---------- Chapter headings ---------- */
+  .chapter-title {
+    text-align: center;
+    margin-top: 10px;
+  }
+  .chapter-title .num {
+    display: block;
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: var(--terracotta);
+    font-size: 0.95rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .drop-cap::first-letter {
+    font-family: Georgia, serif;
+    float: left;
+    font-size: 3.4rem;
+    line-height: 0.9;
+    padding: 6px 8px 0 0;
+    color: var(--terracotta);
+  }
+  /* ---------- Our Story magic ---------- */
+  .magic { text-align: center; }
+  .magic .face-btn {
+    display: block;
+    margin: 0 auto;
+    background: none;
+    border: none;
+    font-size: 5rem;
+    line-height: 1.3;
+  }
+  .magic button.face-btn { cursor: pointer; }
+  .her-photo {
+    display: block;
+    width: min(280px, 100%);
+    height: auto;
+    margin: 6px auto 12px;
+    border: 8px solid #fff;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    animation: pageIn 0.6s ease both;
+  }
+  .her-photo[hidden] { display: none; }
+
+  .bruise-btn {
+    display: block;
+    position: relative;
+    margin: 0 auto;
+    padding: 0;
+    background: none;
+    border: none;
+    font-size: 6rem;
+    line-height: 1.3;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bruise-btn:active { transform: scale(0.92); }
+  .bruise {
+    position: absolute;
+    top: 18%;
+    right: 2%;
+    width: 40px;
+    height: 34px;
+    border-radius: 50%;
+    opacity: 0.85;
+    filter: blur(3px);
+    transition: background-color 0.3s;
+    animation: pageIn 0.4s ease both;
+  }
+  .bruise[hidden] { display: none; }
+
+  .marginalia {
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: var(--terracotta-dark);
+    font-size: 0.95rem;
+    border-left: 3px solid var(--gold);
+    padding-left: 12px;
+    margin: 14px 0;
+  }
+
+  /* ---------- Glossary ---------- */
+  .glossary-card {
+    min-height: 210px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    background: linear-gradient(160deg, #fffaf0, var(--parchment));
+    border-radius: 14px;
+    padding: 20px;
+    border: 2px dashed var(--gold);
+  }
+  .glossary-card .term {
+    font-family: Georgia, serif;
+    font-size: 1.6rem;
+    color: var(--terracotta-dark);
+    margin: 0;
+  }
+  .glossary-card .role {
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--forest-light);
+    margin: 2px 0 10px;
+  }
+  .glossary-card .blurb {
+    margin: 0;
+    color: var(--ink);
+  }
+  .glossary-card.flash {
+    animation: pageIn 0.35s ease both;
+  }
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: none;
+    background: var(--parchment);
+    cursor: pointer;
+    padding: 0;
+  }
+  .dot[aria-selected="true"] { background: var(--terracotta); }
+
+  /* ---------- Photos ---------- */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .photo-slot {
+    margin: 0;
+    background: #fff;
+    padding: 8px 8px 10px;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    transform: rotate(-1.2deg);
+  }
+  .photo-slot:nth-child(2) { transform: rotate(1deg); }
+  .photo-slot:nth-child(3) { transform: rotate(-0.4deg); }
+  .photo-slot img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+  /* The tall photo: keep both faces inside the frame. */
+  .photo-slot:nth-child(2) img { object-position: 50% 23%; }
+  .photo-slot.wide { grid-column: 1 / -1; }
+  .photo-slot.wide img { aspect-ratio: 4 / 3; }
+  .photo-slot figcaption {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  .memory-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .memory-list li {
+    padding: 10px 0 10px 34px;
+    position: relative;
+    border-bottom: 1px dotted var(--parchment);
+  }
+  .memory-list li:last-child { border-bottom: none; }
+  .memory-list li::before {
+    content: "\2665";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    color: var(--forest-light);
+  }
+
+  .gift-note {
+    text-align: center;
+    background: var(--forest);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .gift-note h3 { color: #fff; }
+  .gift-note p { margin: 0; }
+
+  /* ---------- Puzzles ---------- */
+  .puzzle {
+    transition: opacity 0.4s ease, filter 0.4s ease;
+  }
+  .puzzle.locked {
+    opacity: 0.5;
+    filter: grayscale(0.4);
+    pointer-events: none;
+  }
+  .puzzle .lock-note {
+    display: none;
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .puzzle.locked .lock-note { display: block; }
+  .puzzle.solved h3::after {
+    content: " \2713";
+    color: var(--forest-light);
+  }
+
+  .reward-video,
+  .reward-photo {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    margin: 6px auto 12px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  .reward-video[hidden],
+  .reward-photo[hidden] { display: none; }
+
+  .field {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .field input {
+    flex: 1 1 180px;
+    font: inherit;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--parchment);
+    background: #fff;
+    color: var(--ink);
+    min-width: 0;
+  }
+
+  .feedback {
+    min-height: 1.6em;
+    margin: 10px 0 0;
+    font-weight: 600;
+  }
+  .feedback.ok { color: var(--forest); }
+  .feedback.bad { color: var(--terracotta-dark); }
+
+  .hint-text {
+    display: none;
+    margin: 10px 0 0;
+    padding: 10px 14px;
+    background: var(--parchment);
+    border-radius: 10px;
+    font-style: italic;
+    color: var(--terracotta-dark);
+  }
+  .hint-text.show { display: block; }
+
+  .text-btn {
+    font: inherit;
+    background: none;
+    border: none;
+    color: var(--forest);
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 6px 0;
+  }
+
+  /* ---------- Finale ---------- */
+  .letter {
+    font-family: Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+  .letter .sign {
+    margin-top: 18px;
+    font-style: italic;
+    color: var(--terracotta-dark);
+  }
+
+  /* ---------- Preview toggle (corner) ---------- */
+  .preview-toggle {
+    position: fixed;
+    right: 10px;
+    bottom: 10px;
+    font: inherit;
+    font-size: 0.75rem;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--parchment);
+    background: rgba(255, 250, 240, 0.85);
+    color: var(--muted);
+    cursor: pointer;
+    opacity: 0.6;
+    z-index: 10;
+  }
+  .preview-toggle:hover { opacity: 1; }
+  .preview-toggle[hidden] { display: none; }
+
+  /* ---------- Christmas: snow ---------- */
+  .snowflake {
+    position: fixed;
+    top: -20px;
+    color: #ffffff;
+    text-shadow: 0 0 3px rgba(31, 92, 58, 0.5);
+    pointer-events: none;
+    z-index: 5;
+    animation-name: snowFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  @keyframes snowFall {
+    to { transform: translate(30px, 110vh); }
+  }
+
+  /* ---------- Wish gift boxes ---------- */
+  .gifts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .gift {
+    font: inherit;
+    min-height: 140px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 2px solid var(--parchment);
+    cursor: pointer;
+    color: #fff;
+    /* white ribbon crossing the box */
+    background:
+      linear-gradient(90deg, transparent 44%, #fff 44% 56%, transparent 56%),
+      linear-gradient(transparent 44%, #fff 44% 56%, transparent 56%),
+      var(--terracotta);
+    box-shadow: var(--shadow);
+    font-size: 2rem;
+    transition: transform 0.2s;
+  }
+  .gift:nth-child(even) { background-color: var(--forest); }
+  .gift:hover { transform: translateY(-3px) rotate(-1deg); }
+  .gift:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .gift.open {
+    background: #fffdf6;
+    border: 2px dashed var(--gold);
+    color: var(--ink);
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 1rem;
+    animation: pageIn 0.4s ease both;
+  }
+
+  /* ---------- Birthday cake ---------- */
+  .cake-card { text-align: center; }
+  .cake-card .btn[hidden] { display: none; }
+  .cake-art {
+    display: block;
+    width: min(300px, 100%);
+    height: auto;
+    margin: 0 auto 12px;
+    animation: pageIn 0.6s ease both;
+  }
+  .cake-art .flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: flicker 0.5s ease-in-out infinite alternate;
+  }
+  @keyframes flicker {
+    to { transform: scale(1.12, 0.92) rotate(3deg); }
+  }
+
+  /* ---------- Tap flowers ---------- */
+  .tap-flower {
+    position: fixed;
+    pointer-events: none;
+    z-index: 30;
+    animation: flowerBurst 0.9s ease-out forwards;
+  }
+  @keyframes flowerBurst {
+    to {
+      transform: translate(var(--dx), var(--dy)) rotate(180deg) scale(0.4);
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Music button ---------- */
+  .music-toggle {
+    position: fixed;
+    left: 10px;
+    bottom: 10px;
+    font: inherit;
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--gold);
+    background: #fff;
+    color: var(--forest);
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    z-index: 10;
+  }
+
+  /* ---------- Confetti ---------- */
+  #confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 20;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 9px;
+    height: 13px;
+    border-radius: 2px;
+    opacity: 0.9;
+    animation-name: confettiFall;
+    animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    animation-fill-mode: forwards;
+  }
+  @keyframes confettiFall {
+    to {
+      transform: translate(var(--drift), 110vh) rotate(var(--spin));
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="chapter-bar" aria-label="Chapter progress">
+  <span data-step="cover">🎄 Oyeeee</span>
+  <span data-step="chapter1">🥔 Our Story</span>
+  <span data-step="playlist">🎶 Playlist</span>
+  <span data-step="chapter2">🧣 Our Bond</span>
+  <span data-step="wishes">⭐ Wishes</span>
+  <span data-step="chapter3">🔒 Puzzle Gate</span>
+  <span data-step="finale">🎁 Surprise</span>
+</div>
+
+<main class="wrap">
+
+  <!-- ============ COVER ============ -->
+  <section id="cover" class="screen cover enter" aria-labelledby="cover-title">
+    <p class="kicker">Always Sweet 16 haa... mmhhmmm mmhhmm</p>
+    <h1 id="cover-title">The Chronicles of Sweet Potato</h1>
+    <p class="subtitle">Let's travel through the Christmas lights, sweetest best best friend 🌼</p>
+
+    <!-- Storybook artwork: a dancing potato in a scarf with travel pins -->
+    <svg class="art" id="potato" viewBox="0 0 300 260" role="button" tabindex="0" aria-label="Tap the potato to make it dance with music">
+      <!-- map-ish dotted path -->
+      <path d="M20 230 C 80 200, 110 250, 170 220 S 250 200, 285 225" fill="none" stroke="#c0623a" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>
+      <!-- travel pins -->
+      <g>
+        <path d="M52 92 c0-12 18-12 18 0 c0 10-9 20-9 20 c0 0-9-10-9-20z" fill="#c0623a"/>
+        <circle cx="61" cy="92" r="3.5" fill="#fffaf0"/>
+      </g>
+      <g>
+        <path d="M236 70 c0-12 18-12 18 0 c0 10-9 20-9 20 c0 0-9-10-9-20z" fill="#2f5d46"/>
+        <circle cx="245" cy="70" r="3.5" fill="#fffaf0"/>
+      </g>
+      <g>
+        <path d="M250 150 c0-10 15-10 15 0 c0 8-7.5 16-7.5 16 c0 0-7.5-8-7.5-16z" fill="#d9a441"/>
+        <circle cx="257.5" cy="150" r="2.8" fill="#fffaf0"/>
+      </g>
+      <g class="dancer">
+      <!-- potato body -->
+      <ellipse cx="150" cy="150" rx="84" ry="66" fill="#d8a86a" stroke="#9a6a3a" stroke-width="3"/>
+      <!-- potato eyes & spots -->
+      <circle cx="122" cy="135" r="6" fill="#3b2f25"/>
+      <circle cx="178" cy="135" r="6" fill="#3b2f25"/>
+      <circle cx="124" cy="133" r="2" fill="#fff"/>
+      <circle cx="180" cy="133" r="2" fill="#fff"/>
+      <circle cx="100" cy="165" r="2.5" fill="#b07f48"/>
+      <circle cx="200" cy="112" r="2.5" fill="#b07f48"/>
+      <circle cx="195" cy="180" r="3" fill="#b07f48"/>
+      <!-- rosy cheeks -->
+      <ellipse cx="108" cy="157" rx="9" ry="5" fill="#e9827a" opacity="0.6"/>
+      <ellipse cx="192" cy="157" rx="9" ry="5" fill="#e9827a" opacity="0.6"/>
+      <!-- smile -->
+      <path d="M135 158 q15 13 30 0" fill="none" stroke="#3b2f25" stroke-width="3" stroke-linecap="round"/>
+      <!-- scarf -->
+      <path d="M78 186 q72 24 144 0 l6 16 q-78 26 -156 0z" fill="#2f5d46"/>
+      <path d="M190 196 l12 46 l-16 4 l-10 -44z" fill="#2f5d46"/>
+      <path d="M190 200 l8 6 M193 212 l8 6 M196 224 l7 5" stroke="#5b8a6f" stroke-width="3" stroke-linecap="round"/>
+      <!-- tiny hat -->
+      <path d="M96 92 q54 -40 108 0 z" fill="#b8232f"/>
+      <rect x="90" y="90" width="120" height="10" rx="5" fill="#ffffff"/>
+      <circle cx="204" cy="84" r="8" fill="#ffffff"/>
+      </g>
+    </svg>
+    <p class="tap-hint">👆 Tap the potato</p>
+
+    <button class="btn" id="start-btn" type="button">Start Chapter 1</button>
+  </section>
+
+  <!-- ============ CHAPTER 1 ============ -->
+  <section id="chapter1" class="screen" hidden aria-labelledby="ch1-title">
+    <header class="chapter-title">
+      <span class="num">Chapter 1</span>
+      <h2 id="ch1-title">Our Story</h2>
+    </header>
+
+    <article class="paper">
+      <h3>📞 One call, and everything changed</h3>
+      <p class="drop-cap">Some stories begin with fireworks. Ours began with a simple phone call. A first hello, then the little discovery of each other's birthdays, and somewhere after that the talking just never wanted to stop.</p>
+      <p>And then there was her, truly one of a kind. Her words are gentle, her mind is brilliant, and her excellence in studies shines all on its own. Whenever I felt lost at work, she held the lantern and walked me through everything, from the very first step to the last.</p>
+
+      <h3>😁 How a quiet boy found his voice</h3>
+      <p>I was the quiet one, the kind who keeps his words tucked safely away. Then she came along with her endless chatter and somehow found the key. Suddenly I was talking, and talking, and laughing like never before. She glows with happiness while doing it, and my smile now behaves as if someone left a coat hanger in my mouth: Eeeeeeeeeee!</p>
+      <p>She teases me, scolds me and even kicks me, yet every bit of it arrives wrapped in so much laughter and sweetness that I would not trade a single moment.</p>
+
+      <h3>💛 The girl behind the magic</h3>
+      <p>Five feet three inches of pure magic. Genuine to the core, endlessly kind, and surely the sweetest heart humanity has to offer. She is beautiful in a way that no photograph could ever fully hold.</p>
+      <p>A Potato, a certified drama queen and a little Jada queen, all in one. She says I am a magnet, yet it is her kind heart that always finds its way back to talk to me, even on the days when the mistake is entirely mine.</p>
+      <p class="marginalia">* To her I am Erumamadu, Tomato and Pumpkin. Three names, and one very lucky guy.</p>
+    </article>
+
+    <article class="paper magic">
+      <h3>🎭 1000 faces in 1 minute</h3>
+      <p>Tap the face to watch her tell one story.</p>
+      <button class="face-btn" id="faces-btn" type="button" aria-label="Play her faces">🙂</button>
+      <p class="feedback ok" id="faces-message" aria-live="polite"></p>
+    </article>
+
+    <article class="paper magic">
+      <h3>🤕 Handle her with care</h3>
+      <p>One small bump and she gets a colourful bruise. Touch her to see.</p>
+      <button class="bruise-btn" id="bruise-btn" type="button" aria-label="Bump her and see the bruise colour">
+        <span id="bruise-emoji">😊</span>
+        <span class="bruise" id="bruise-spot" hidden></span>
+      </button>
+      <p class="feedback" id="bruise-message" aria-live="polite">Careful...</p>
+    </article>
+
+    <article class="paper magic">
+      <h3>🪄 The silent guy experiment</h3>
+      <div class="face-btn" id="quiet-face" aria-hidden="true">😶</div>
+      <!-- This photo file must sit next to this page. -->
+      <img class="her-photo" id="her-photo" src="WhatsApp%20Image%202026-12-26%20at%2011.46.04%20PM.jpeg" alt="Her beautiful face" hidden>
+      <p class="feedback ok" id="quiet-message" aria-live="polite">...</p>
+      <button class="btn" id="quiet-btn" type="button">Show her face</button>
+    </article>
+
+    <article class="paper" aria-labelledby="glossary-title">
+      <h3 id="glossary-title">Glossary of Us</h3>
+      <p>Every good story needs a cast. Tap through the cards to meet the crew.</p>
+      <div class="glossary-card" id="glossary-card" aria-live="polite">
+        <p class="term" id="gl-term"></p>
+        <p class="role" id="gl-role"></p>
+        <p class="blurb" id="gl-blurb"></p>
+      </div>
+      <div class="dots" id="glossary-dots" role="tablist" aria-label="Choose a glossary entry"></div>
+      <div class="btn-row">
+        <button class="btn ghost" id="gl-prev" type="button">&larr; Previous</button>
+        <button class="btn" id="gl-next" type="button">Next &rarr;</button>
+      </div>
+    </article>
+
+    <div class="btn-row">
+      <button class="btn ghost" type="button" data-go="cover">&larr; Cover</button>
+      <button class="btn secondary" type="button" data-go="playlist">Playlist &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ============ PLAYLIST ============ -->
+  <section id="playlist" class="screen" hidden aria-labelledby="playlist-title">
+    <header class="chapter-title">
+      <span class="num">Playlist</span>
+      <h2 id="playlist-title">Songs for the Road</h2>
+    </header>
+
+    <article class="paper">
+      <p>Every long drive needs a soundtrack. Here are the songs I picked for the miles between us.</p>
+      <ol class="songs">
+        <li>
+          <h3>🎤 The one we sing, beautifully badly</h3>
+          <p><strong>Thangamey</strong> (Naanum Rowdy Dhaan)<br><em>"Thangamey..."</em></p>
+        </li>
+        <li>
+          <h3>😂 The one from our first big laugh</h3>
+          <p><strong>Saami Saami</strong> (Pushpa)<br><em>"En saami, vaaya saami..."</em></p>
+        </li>
+        <li>
+          <h3>🎄 The one that feels like home</h3>
+          <p><strong>Jingle Bells</strong><br><em>Jingle bells, jingle bells,<br>Jingle all the way,<br>Oh, what fun it is to ride<br>In a one-horse open sleigh!</em></p>
+        </li>
+        <li>
+          <h3>💛 The one for when the Wi-Fi drops</h3>
+          <p><strong>Tujhe Dekha To</strong> (Dilwale Dulhania Le Jayenge)<br><em>"Tujhe dekha to..."</em></p>
+        </li>
+      </ol>
+    </article>
+
+    <div class="btn-row">
+      <button class="btn ghost" type="button" data-go="chapter1">&larr; Our Story</button>
+      <button class="btn secondary" type="button" data-go="chapter2">Our Bond &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ============ CHAPTER 2 ============ -->
+
+  <section id="chapter2" class="screen" hidden aria-labelledby="ch2-title">
+    <header class="chapter-title">
+      <span class="num">Chapter 2</span>
+      <h2 id="ch2-title">Our Bond</h2>
+    </header>
+
+    <article class="paper">
+      <!-- TODO: Write a few lines about the distance between you and what you miss most about being in the same room. -->
+      <p>Some bonds are not built in a day. Ours grew one call at a time, stitched together with silly jokes, gentle scoldings and laughter that simply refused to stop. You bring a thousand stories, I bring my hanger smile, and somehow that is all it takes to turn an ordinary day into a favourite memory. Whatever happens, this is one thread I never want to let go.</p>
+
+      <!-- TODO: Replace each src with a real photo (e.g. "photos/1.jpg") or a base64 image. The placeholder shows automatically if a file is missing. -->
+      <div class="photo-grid">
+        <figure class="photo-slot">
+          <img data-photo="1" src="photo1.jpeg" alt="Us smiling on our Isha Yoga trip">
+          <figcaption>Our Isha Yoga trip. So noice, such goodu goodu time thereeee! 🌿</figcaption>
+        </figure>
+        <figure class="photo-slot">
+          <img data-photo="2" src="photo2.jpeg" alt="Our selfie in Kanthalloor">
+          <figcaption>Kanthalloor: our one and only picture there, because I was in shorts and begged you not to capture them! 🙈</figcaption>
+        </figure>
+        <figure class="photo-slot wide">
+          <img data-photo="3" src="photo3.jpeg" alt="Our selfie with luggage after you returned from Poland">
+          <figcaption>Back from Poland, breakfast at Annapoorna, and someone going "Sambar vadaaaa, I wantttt!" 😋</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="paper">
+      <h3>Little things only you do</h3>
+      <ul class="memory-list">
+        <li>You steal my pictures, turn them into stickers, order me to dance and then want to slap me, all while looking like the happiest person on earth.</li>
+        <li>"Aeeeeeeee! You are stupid! Idiot! I told you, right? No brain at all, brainless fellow!" And then, without fail, "Chumma only I told daaa." I always know it.</li>
+        <li>Whenever I am down or sick, you are right there cheering me up: "Did you do this? Don't do that. Where is your helmet?" Nobody has ever nagged me with so much love.</li>
+      </ul>
+    </article>
+
+    <article class="gift-note">
+      <h3>📚 A little magic, already in your hands</h3>
+      <p>Three original Harry Potter books, for the most magical person I know. May every page bring you the same wonder you bring into my life. And remember, no spell in them is as powerful as your laugh. ✨</p>
+    </article>
+
+    <div class="btn-row">
+      <button class="btn ghost" type="button" data-go="playlist">&larr; Playlist</button>
+      <button class="btn secondary" type="button" data-go="wishes">Wishes &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ============ WISHES ============ -->
+  <section id="wishes" class="screen" hidden aria-labelledby="wishes-title">
+    <header class="chapter-title">
+      <span class="num">Wishes</span>
+      <h2 id="wishes-title">Wishes for the Year Ahead</h2>
+    </header>
+
+    <article class="paper">
+      <p>Tap each gift box to open a wish.</p>
+      <!-- TODO: Edit the wishes in CONFIG.wishes at the top of the script. -->
+      <div class="gifts" id="gifts"></div>
+      <p class="marginalia">Make a wish, and I will do my best to make it come true.</p>
+    </article>
+
+    <article class="paper">
+      <h3>💛 Wishes I want for you</h3>
+      <ul class="memory-list">
+        <li>May you eat properly and on time, and stay healthy and strong like a true Wonder Woman.</li>
+        <li>May you stay as kind to everyone as you are today. You call me a magnet, yet you are kind enough to keep talking to me.</li>
+        <li>May you always travel safe, stay careful and cross the road properly!</li>
+        <li>May you keep talking to me just the way you always do.</li>
+      </ul>
+      <p class="marginalia">And finally, I wish every single one of these comes true, because you are the bestest of the bestest, you know!</p>
+    </article>
+
+    <div class="btn-row">
+      <button class="btn ghost" type="button" data-go="chapter2">&larr; Our Bond</button>
+      <button class="btn secondary" type="button" data-go="chapter3">Puzzle Gate &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ============ CHAPTER 3: PUZZLE GATE ============ -->
+  <section id="chapter3" class="screen" hidden aria-labelledby="ch3-title">
+    <header class="chapter-title">
+      <span class="num">Chapter 3</span>
+      <h2 id="ch3-title">The Three-Step Puzzle Gate</h2>
+      <p>Solve all three clues to open the finale.</p>
+    </header>
+
+    <!-- Clue 1 -->
+    <article class="paper puzzle" id="puzzle-1" data-step="1">
+      <h3>Clue 1: The 3 PM mystery</h3>
+      <p class="lock-note">Locked. Open this gate after the previous step.</p>
+      <p id="clue1-question"></p>
+      <form class="field" id="clue1-form" autocomplete="off">
+        <input id="clue1-input" type="text" placeholder="Your answer" aria-label="Clue 1 answer" maxlength="40">
+        <button class="btn" type="submit">Check</button>
+      </form>
+      <p class="feedback" id="clue1-feedback" aria-live="polite"></p>
+      <video class="reward-video" id="clue1-reward" src="clue1.mp4" controls playsinline preload="metadata" hidden></video>
+      <button class="text-btn" type="button" data-hint="clue1-hint">Need a hint?</button>
+      <p class="hint-text" id="clue1-hint"></p>
+    </article>
+
+    <!-- Clue 2 -->
+    <article class="paper puzzle locked" id="puzzle-2" data-step="2">
+      <h3>Clue 2: The one-person concert</h3>
+      <p class="lock-note">Locked. Solve Clue 1 first.</p>
+      <p id="clue2-question"></p>
+      <form class="field" id="clue2-form" autocomplete="off">
+        <input id="clue2-input" type="text" placeholder="Your answer" aria-label="Clue 2 answer" maxlength="40">
+        <button class="btn" type="submit">Check</button>
+      </form>
+      <p class="feedback" id="clue2-feedback" aria-live="polite"></p>
+      <video class="reward-video" id="clue2-reward" src="clue2.mp4" controls playsinline preload="metadata" hidden></video>
+      <button class="text-btn" type="button" data-hint="clue2-hint">Need a hint?</button>
+      <p class="hint-text" id="clue2-hint"></p>
+    </article>
+
+    <!-- Clue 3 -->
+    <article class="paper puzzle locked" id="puzzle-3" data-step="3">
+      <h3>Clue 3: The happy food test</h3>
+      <p class="lock-note">Locked. Solve Clue 2 first.</p>
+      <p id="clue3-question"></p>
+      <form class="field" id="clue3-form" autocomplete="off">
+        <input id="clue3-input" type="text" placeholder="Your answer" aria-label="Clue 3 answer" maxlength="60">
+        <button class="btn" type="submit">Check</button>
+      </form>
+      <p class="feedback" id="clue3-feedback" aria-live="polite"></p>
+      <img class="reward-photo" id="clue3-reward" src="clue3.jpeg" alt="Your happy food face" hidden>
+      <button class="text-btn" type="button" data-hint="clue3-hint">Need a hint?</button>
+      <p class="hint-text" id="clue3-hint"></p>
+    </article>
+
+    <div class="btn-row">
+      <button class="btn ghost" type="button" data-go="wishes">&larr; Wishes</button>
+      <button class="btn" type="button" id="open-finale" disabled>Open the finale</button>
+    </div>
+  </section>
+
+  <!-- ============ FINALE ============ -->
+  <section id="finale" class="screen" hidden aria-labelledby="finale-title">
+    <header class="chapter-title">
+      <span class="num">Finale</span>
+      <h2 id="finale-title">Happy Birthday, Potato</h2>
+    </header>
+
+    <article class="paper cake-card">
+      <h3>Make a wish</h3>
+      <button class="btn" id="cake-btn" type="button">🎂 Tap for your cake</button>
+      <div id="cake-scene" hidden>
+        <svg class="cake-art" viewBox="0 0 300 296" role="img" aria-label="A three-tier birthday cake with a golden 16 candle">
+          <!-- stand -->
+          <path d="M122 270 L110 290 H190 L178 270 Z" fill="#d9a441"/>
+          <ellipse cx="150" cy="266" rx="132" ry="11" fill="#f6dfa0" stroke="#d9a441" stroke-width="2"/>
+          <!-- bottom tier: strawberry with chocolate drip -->
+          <rect x="45" y="195" width="210" height="70" rx="10" fill="#f48fb1"/>
+          <path d="M45 205 Q45 195 55 195 H245 Q255 195 255 205 V212 Q240 240 225 212 Q210 222 195 212 Q180 244 165 212 Q150 222 135 212 Q120 240 105 212 Q90 222 75 212 Q60 240 45 212 Z" fill="#6b3f2a"/>
+          <!-- middle tier: vanilla with pink drip -->
+          <rect x="75" y="140" width="150" height="56" rx="10" fill="#fff3dc" stroke="#ecd3a6" stroke-width="2"/>
+          <path d="M75 150 Q75 140 85 140 H215 Q225 140 225 150 V156 Q210 182 195 156 Q180 164 165 156 Q150 184 135 156 Q120 164 105 156 Q90 180 75 156 Z" fill="#f06292"/>
+          <!-- top tier: strawberry with cream drip -->
+          <rect x="105" y="95" width="90" height="46" rx="10" fill="#f48fb1"/>
+          <path d="M105 105 Q105 95 115 95 H185 Q195 95 195 105 V110 Q180 132 165 110 Q150 118 135 110 Q120 134 105 110 Z" fill="#fff"/>
+          <!-- pearls -->
+          <g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 15">
+            <path d="M55 254 H245"/>
+            <path d="M83 187 H218"/>
+          </g>
+          <!-- cherries -->
+          <g fill="#d32f2f">
+            <circle cx="62" cy="192" r="8"/><circle cx="238" cy="192" r="8"/>
+            <circle cx="90" cy="137" r="8"/><circle cx="210" cy="137" r="8"/>
+          </g>
+          <g fill="#fff" opacity="0.7">
+            <circle cx="59" cy="189" r="2.5"/><circle cx="235" cy="189" r="2.5"/>
+            <circle cx="87" cy="134" r="2.5"/><circle cx="207" cy="134" r="2.5"/>
+          </g>
+          <!-- number 16 candle -->
+          <text x="150" y="96" text-anchor="middle" font-family="Arial, sans-serif" font-size="58" font-weight="bold" fill="#f4c542" stroke="#b9851d" stroke-width="2">16</text>
+          <g fill="#ffa726">
+            <path class="flame" d="M135 26 q11 15 0 24 q-11 -9 0 -24z"/>
+            <path class="flame" d="M168 26 q11 15 0 24 q-11 -9 0 -24z"/>
+          </g>
+        </svg>
+      </div>
+      <p class="feedback ok" id="cake-message" aria-live="polite"></p>
+      <img class="reward-photo" id="finale-photo" src="finale.jpeg" alt="Our beauty queen in her saree" hidden>
+    </article>
+
+    <article class="paper letter">
+      <p>Oyeeeeeeeeee Potato,</p>
+      <p>Happieeeee happieeee happieeee birthday, magical personnnnnnnnn! ✨</p>
+      <p>I wish you all the happiness and all the best, super, duper, awesome things this world has to offer. You will rock, rock in everything you do, and I know it.</p>
+      <p>You are kind, kiddish and so very sweet, the one person who can always make me laugh and smile, even on my quietest days. You are the best, best, bestest friend, you know!</p>
+      <p>So keep smiling, keep laughing, stay crazy, stay naughty and stay full of energy. May good health follow you wherever you go, and may your heart always be as light as your laugh.</p>
+      <p>Stay blessed, and many more happiee happieee returns of the day naaa! 🎂</p>
+      <p class="sign">Forever smiling because of you,<br>Your Erumamadu, Tomato &amp; Pumpkin 🍅🎃</p>
+    </article>
+
+    <div class="btn-row">
+      <button class="btn ghost" type="button" id="replay-btn">Replay Story</button>
+      <button class="btn secondary" type="button" id="confetti-btn">More confetti</button>
+    </div>
+  </section>
+
+</main>
+
+<button class="preview-toggle" id="preview-toggle" type="button" hidden>Skip lock for preview</button>
+
+<button class="music-toggle" id="music-toggle" type="button">🎵 Play music</button>
+
+<div id="confetti" aria-hidden="true"></div>
+
+<script>
+/* ==========================================================
+   CONFIG: swap in your real content here.
+   ========================================================== */
+const CONFIG = {
+  // TODO: Set to false before sending the page to your friend.
+  showPreviewToggle: false,
+
+  // Background music: this audio file must sit next to this page.
+  // If the file is missing, the built-in magical + Christmas tunes play instead.
+  musicFile: "",
+
+  // Gift boxes on the Wishes page.
+  // TODO: Replace with your own wishes for her.
+  wishes: [
+    "May your days always be as warm as your heart.",
+    "May your mountain dream come true, with sheep, goats, pigs and everything you ever asked for. 🏔️🐑🐐🐷",
+    "May you laugh until you cannot breathe, very often.",
+    "May you be so happy that Santa himself comes over just to talk to you. 🎅"
+  ],
+
+  // Clues: an answer is accepted if it contains any word in "answers".
+  clue1: {
+    question: "It's 3:00 PM, you are sleepy and feeling lazy. What do you do?",
+    answers: ["yawn", "yawning", "yarn", "yarning"],
+    hint: "🥱"
+  },
+  clue2: {
+    question: "You are all alone, the music is playing and you are full of energy. What do you do?",
+    answers: ["dance", "dancing"],
+    hint: "💃"
+  },
+
+  clue3: {
+    question: "What do you always do when you eat your favourite food, your happy food?",
+    answers: ["happy", "cute", "red", "blush", "blushing"],
+    hint: "😋"
+  },
+
+  // Glossary of Us cards.
+  // TODO: Add your own inside jokes or edit the blurbs.
+  glossary: [
+    {
+      term: "Potato",
+      role: "Her, the Main Character",
+      blurb: "The sweetest heart of all humanity. Genuine, kind, and always the centre of the story."
+    },
+    {
+      term: "Drama Queen",
+      role: "Also Her",
+      blurb: "A thousand face expressions in one minute, all while telling a single story."
+    },
+    {
+      term: "Little Jada Queen",
+      role: "All 5'3\" of Her",
+      blurb: "Small, cute and completely magical. Royalty does not need to be tall."
+    },
+    {
+      term: "Erumamadu",
+      role: "Me, According to Her",
+      blurb: "Usually heard just before the scolding and the kick. I still laugh every time."
+    },
+    {
+      term: "Tomato",
+      role: "Also Me",
+      blurb: "One of my official names. Issued by her, no returns accepted."
+    },
+    {
+      term: "Pumpkin",
+      role: "Still Me",
+      blurb: "How one silent guy ended up with three names is a mystery only she can explain."
+    },
+    {
+      term: "Kohli",
+      role: "Dramatic Chase Energy",
+      blurb: "Enters every scene at full speed, mid-chase, with no explanation and absolutely no regrets."
+    }
+  ]
+};
+
+/* ==========================================================
+   Helpers
+   ========================================================== */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function setFeedback(el, text, type) {
+  el.textContent = text;
+  el.classList.remove("ok", "bad");
+  if (type) el.classList.add(type);
+}
+
+/* Placeholder used when a photo file is missing (keeps layout intact). */
+function placeholderSrc(label) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">
+    <rect width="400" height="500" fill="#f1e2c3"/>
+    <rect x="20" y="20" width="360" height="460" rx="14" fill="none" stroke="#d9a441" stroke-width="4" stroke-dasharray="12 10"/>
+    <circle cx="200" cy="200" r="60" fill="#d8a86a"/>
+    <circle cx="180" cy="190" r="6" fill="#3b2f25"/><circle cx="220" cy="190" r="6" fill="#3b2f25"/>
+    <path d="M180 220 q20 16 40 0" fill="none" stroke="#3b2f25" stroke-width="4" stroke-linecap="round"/>
+    <text x="200" y="330" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#7a6a5a">${label}</text>
+    <text x="200" y="365" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#9a4727">add photo here</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+/* ==========================================================
+   Navigation (page slide transitions + progress bar)
+   ========================================================== */
+const SCREENS = ["cover", "chapter1", "chapter2", "chapter3", "finale"];
+
+function go(id) {
+  $$(".screen").forEach(s => { s.hidden = s.id !== id; });
+  const target = document.getElementById(id);
+  target.classList.remove("enter");
+  void target.offsetWidth; // restart the CSS animation
+  target.classList.add("enter");
+  $$(".chapter-bar span").forEach(s => {
+    s.classList.toggle("current", s.dataset.step === id);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$$("[data-go]").forEach(btn => {
+  btn.addEventListener("click", () => go(btn.dataset.go));
+});
+
+/* ==========================================================
+   Cover
+   ========================================================== */
+$("#start-btn").addEventListener("click", () => go("chapter1"));
+
+/* ==========================================================
+   Chapter 1: Glossary card switcher
+   ========================================================== */
+let glossaryIndex = 0;
+const glossaryDots = $("#glossary-dots");
+
+CONFIG.glossary.forEach((entry, i) => {
+  const dot = document.createElement("button");
+  dot.type = "button";
+  dot.className = "dot";
+  dot.setAttribute("role", "tab");
+  dot.setAttribute("aria-label", entry.term);
+  dot.addEventListener("click", () => showGlossary(i));
+  glossaryDots.appendChild(dot);
+});
+
+function showGlossary(index) {
+  const count = CONFIG.glossary.length;
+  glossaryIndex = (index + count) % count;
+  const entry = CONFIG.glossary[glossaryIndex];
+
+  $("#gl-term").textContent = entry.term;
+  $("#gl-role").textContent = entry.role;
+  $("#gl-blurb").textContent = entry.blurb;
+
+  const card = $("#glossary-card");
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+
+  $$(".dot", glossaryDots).forEach((dot, i) => {
+    dot.setAttribute("aria-selected", String(i === glossaryIndex));
+  });
+}
+
+$("#gl-prev").addEventListener("click", () => showGlossary(glossaryIndex - 1));
+$("#gl-next").addEventListener("click", () => showGlossary(glossaryIndex + 1));
+showGlossary(0);
+
+/* ==========================================================
+   Chapter 1: her faces and the silent guy experiment
+   ========================================================== */
+const FACES = ["😄", "🤨", "😲", "🙄", "😂", "😤", "🥺", "😏", "🤭", "😠", "😜", "🤯", "😌", "🤣", "😒", "🥰"];
+let facesTimer;
+
+$("#faces-btn").addEventListener("click", () => {
+  clearInterval(facesTimer);
+  let count = 0;
+  facesTimer = setInterval(() => {
+    $("#faces-btn").textContent = FACES[count % FACES.length];
+    count++;
+    $("#faces-message").textContent = `Face number ${count}...`;
+    if (count === FACES.length) {
+      clearInterval(facesTimer);
+      $("#faces-message").textContent = "And that was only 2 seconds of her talking 🥰";
+    }
+  }, 130);
+});
+
+const BRUISES = [
+  { emoji: "😣", color: "#e53935", text: "🔴 Ouch! Bumped somewhere, and it turned red!" },
+  { emoji: "🥺", color: "#3949ab", text: "🔵 Now it is blue..." },
+  { emoji: "🤕", color: "#43a047", text: "🟢 And now green! Please walk carefully, Potato." }
+];
+let bruiseIndex = 0;
+
+$("#bruise-btn").addEventListener("click", () => {
+  const bruise = BRUISES[bruiseIndex % BRUISES.length];
+  bruiseIndex++;
+  $("#bruise-emoji").textContent = bruise.emoji;
+  $("#bruise-spot").hidden = false;
+  $("#bruise-spot").style.backgroundColor = bruise.color;
+  $("#bruise-message").textContent = bruise.text;
+});
+
+$("#quiet-btn").addEventListener("click", () => {
+  $("#her-photo").hidden = false;
+  $("#quiet-face").textContent = "😁";
+  $("#quiet-message").textContent = "Eeeeeeeeeeeeee! One look, and the silent guy is gone.";
+  confetti(30);
+});
+
+/* ==========================================================
+   Chapter 2: photo fallbacks
+   ========================================================== */
+$$("img[data-photo]").forEach(img => {
+  img.addEventListener("error", () => {
+    img.src = placeholderSrc("Photo " + img.dataset.photo);
+  });
+});
+
+/* ==========================================================
+   Chapter 3: Puzzle gate
+   ========================================================== */
+const solved = { 1: false, 2: false, 3: false };
+const puzzleEl = id => document.getElementById("puzzle-" + id);
+
+function markSolved(step) {
+  solved[step] = true;
+  const el = puzzleEl(step);
+  el.classList.remove("locked");
+  el.classList.add("solved");
+
+  // Unlock the next puzzle in the chain.
+  if (step < 3) {
+    puzzleEl(step + 1).classList.remove("locked");
+  } else {
+    $("#open-finale").disabled = false;
+  }
+}
+
+function setPuzzleLocked(step, locked) {
+  puzzleEl(step).classList.toggle("locked", locked);
+}
+
+/* --- Hints (shared by all three clues) --- */
+$$("[data-hint]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const hint = document.getElementById(btn.dataset.hint);
+    hint.classList.add("show");
+  });
+});
+
+/* --- Clues: type the answer, then a video or photo of her appears --- */
+[1, 2, 3].forEach(step => {
+  const clue = CONFIG["clue" + step];
+  $(`#clue${step}-question`).textContent = clue.question;
+  $(`#clue${step}-hint`).textContent = clue.hint;
+
+  $(`#clue${step}-form`).addEventListener("submit", e => {
+    e.preventDefault();
+    const input = $(`#clue${step}-input`);
+    const feedback = $(`#clue${step}-feedback`);
+    const words = input.value.toLowerCase().match(/[a-z]+/g) || [];
+
+    if (words.some(word => clue.answers.includes(word))) {
+      setFeedback(feedback, step < 3 ? "Correct! The gate creaks open." : "That is exactly it. The finale is open.", "ok");
+      input.disabled = true;
+      markSolved(step);
+      const reward = $(`#clue${step}-reward`);
+      reward.hidden = false;
+      if (reward.play) reward.play().catch(() => {}); // she can still press play herself
+    } else {
+      setFeedback(feedback, input.value.trim() ? "Not quite. Try again." : "Type your guess first.", "bad");
+    }
+  });
+});
+
+/* --- Open the finale once all three are solved --- */
+$("#open-finale").addEventListener("click", () => {
+  confetti(70);
+  go("finale");
+});
+
+/* ==========================================================
+   Finale: confetti & replay
+   ========================================================== */
+const confettiColors = ["#c0623a", "#2f5d46", "#d9a441", "#e9827a", "#5b8a6f", "#f1e2c3"];
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function confetti(count = 50) {
+  if (reduceMotion) return;
+  const layer = $("#confetti");
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement("span");
+    piece.className = "confetti-piece";
+    piece.style.left = Math.random() * 100 + "vw";
+    piece.style.background = confettiColors[i % confettiColors.length];
+    piece.style.setProperty("--drift", (Math.random() * 160 - 80) + "px");
+    piece.style.setProperty("--spin", (Math.random() * 720 - 360) + "deg");
+    piece.style.animationDuration = (2.5 + Math.random() * 2) + "s";
+    piece.style.animationDelay = (Math.random() * 0.6) + "s";
+    layer.appendChild(piece);
+    setTimeout(() => piece.remove(), 5200);
+  }
+}
+
+$("#confetti-btn").addEventListener("click", () => confetti(40));
+
+// Replay reloads the page for a clean start from the cover.
+$("#replay-btn").addEventListener("click", () => location.reload());
+
+/* ==========================================================
+   Christmas snowfall (skipped when reduced motion is on)
+   ========================================================== */
+if (!reduceMotion) {
+  for (let i = 0; i < 35; i++) {
+    const flake = document.createElement("span");
+    flake.className = "snowflake";
+    flake.textContent = "\u2744";
+    flake.style.left = Math.random() * 100 + "vw";
+    flake.style.fontSize = (0.6 + Math.random() * 1) + "rem";
+    flake.style.opacity = String(0.5 + Math.random() * 0.5);
+    flake.style.animationDuration = (8 + Math.random() * 10) + "s";
+    flake.style.animationDelay = (-Math.random() * 15) + "s";
+    document.body.appendChild(flake);
+  }
+}
+
+/* ==========================================================
+   Wishes: gift boxes
+   ========================================================== */
+CONFIG.wishes.forEach((wish, i) => {
+  const gift = document.createElement("button");
+  gift.type = "button";
+  gift.className = "gift";
+  gift.textContent = "🎀";
+  gift.setAttribute("aria-label", "Open wish " + (i + 1));
+  gift.addEventListener("click", () => {
+    gift.classList.add("open");
+    gift.textContent = wish;
+    gift.removeAttribute("aria-label");
+  });
+  $("#gifts").appendChild(gift);
+});
+
+/* ==========================================================
+   Finale: one tap shows the cake
+   ========================================================== */
+$("#cake-btn").addEventListener("click", () => {
+  $("#cake-btn").hidden = true;
+  $("#cake-scene").hidden = false;
+  $("#finale-photo").hidden = false;
+  $("#cake-message").textContent = "✨ Happieeeee Happpieeee Happieeeee Birthdayyyyy too youuuu Beautyyy queeenn 👑✨";
+  confetti(80);
+});
+
+/* ==========================================================
+   White and yellow flowers wherever she taps
+   ========================================================== */
+document.addEventListener("click", e => {
+  // e.detail is 0 for keyboard clicks, which have no pointer position.
+  if (reduceMotion || e.detail === 0) return;
+  for (let i = 0; i < 6; i++) {
+    const flower = document.createElement("span");
+    const angle = (Math.PI * 2 * i) / 6;
+    flower.className = "tap-flower";
+    flower.textContent = i % 2 ? "🌼" : "💮";
+    flower.style.left = e.clientX - 8 + "px";
+    flower.style.top = e.clientY - 12 + "px";
+    flower.style.setProperty("--dx", Math.cos(angle) * 55 + "px");
+    flower.style.setProperty("--dy", Math.sin(angle) * 55 + "px");
+    document.body.appendChild(flower);
+    setTimeout(() => flower.remove(), 900);
+  }
+});
+
+/* ==========================================================
+   Background music (keeps playing across all pages)
+   ========================================================== */
+// "note:beats", where "-" is a rest.
+const MAGIC_TUNE = "D5:1 A5:2 F5:1 G5:1 E5:2 C5:1 F5:2 D5:1 E5:1 C#5:2 A4:1 D5:1 F5:1 A5:1 C6:2 A#5:1 A5:1 F5:1 G5:1 E5:1 D5:3 -:2";
+const JINGLE_BELLS = "E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:0.5 E5:4 F5:1 F5:1 F5:1.5 F5:0.5 F5:1 E5:1 E5:1 E5:0.5 E5:0.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 -:2";
+const MERRY_CHRISTMAS = "G4:1 C5:1 C5:0.5 D5:0.5 C5:0.5 B4:0.5 A4:1 A4:1 A4:1 D5:1 D5:0.5 E5:0.5 D5:0.5 C5:0.5 B4:1 G4:1 G4:1 E5:1 E5:0.5 F5:0.5 E5:0.5 D5:0.5 C5:1 A4:1 G4:0.5 G4:0.5 A4:1 D5:1 B4:1 C5:2 -:2";
+const SONG = [MAGIC_TUNE, JINGLE_BELLS, MAGIC_TUNE, MERRY_CHRISTMAS].join(" ").split(" ");
+
+const musicToggle = $("#music-toggle");
+let ownMusic = CONFIG.musicFile ? new Audio(CONFIG.musicFile) : null;
+if (ownMusic) {
+  ownMusic.loop = true;
+  // Missing or unplayable file: fall back to the built-in tunes.
+  ownMusic.addEventListener("error", () => {
+    ownMusic = null;
+    if (musicOn) setMusic(true);
+  });
+}
+
+let audioCtx, musicTimer;
+let noteIndex = 0;
+let nextNoteTime = 0;
+let musicOn = false;
+
+function noteFrequency(note) {
+  const [, letter, sharp, octave] = note.match(/([A-G])(#?)(\d)/);
+  const semitones = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[letter] + (sharp ? 1 : 0);
+  const midi = (Number(octave) + 1) * 12 + semitones;
+  return 440 * 2 ** ((midi - 69) / 12);
+}
+
+function playBell(frequency, at, length) {
+  // A main tone plus a quiet overtone gives a music-box sound.
+  [[1, 0.1], [2, 0.03]].forEach(([multiple, volume]) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.value = frequency * multiple;
+    gain.gain.setValueAtTime(volume, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + length + 0.4);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(at);
+    osc.stop(at + length + 0.4);
+  });
+}
+
+function scheduleNotes() {
+  while (nextNoteTime < audioCtx.currentTime + 1.5) {
+    const [note, beats] = SONG[noteIndex].split(":");
+    const length = Number(beats) * 0.32;
+    if (note !== "-") playBell(noteFrequency(note), nextNoteTime, length);
+    nextNoteTime += length;
+    noteIndex = (noteIndex + 1) % SONG.length;
+  }
+}
+
+function setMusic(on) {
+  musicOn = on;
+  musicToggle.textContent = on ? "🔊 Music on" : "🔇 Music off";
+
+  if (ownMusic) {
+    if (on) ownMusic.play().catch(() => {}); // load failures are handled by the "error" listener
+    else ownMusic.pause();
+    return;
+  }
+
+  if (!on) {
+    clearInterval(musicTimer);
+    audioCtx.suspend();
+    return;
+  }
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  audioCtx.resume();
+  nextNoteTime = Math.max(nextNoteTime, audioCtx.currentTime + 0.1);
+  scheduleNotes();
+  musicTimer = setInterval(scheduleNotes, 200);
+}
+
+musicToggle.addEventListener("click", () => setMusic(!musicOn));
+
+// Tapping the potato starts the dance and the song. More taps do not stop them.
+const potato = $("#potato");
+function startDance() {
+  potato.classList.add("dancing");
+  if (!musicOn) setMusic(true);
+}
+// Stops a mouse click from focusing the potato, which draws a box around it.
+potato.addEventListener("mousedown", e => e.preventDefault());
+potato.addEventListener("click", startDance);
+potato.addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault();
+  startDance();
+});
+
+/* ==========================================================
+   Playlist: your own singing
+   ========================================================== */
+// Record song1.m4a to song4.m4a (same order as the list) and put them next to this page.
+// A player only appears for a recording that exists.
+let resumeMusic = false;
+const players = [];
+
+// Background music pauses while a song or video plays, then comes back.
+function handOffMusic(media) {
+  players.push(media);
+  media.addEventListener("play", () => {
+    players.forEach(other => { if (other !== media) other.pause(); });
+    if (musicOn) {
+      resumeMusic = true;
+      setMusic(false);
+    }
+  });
+  const restoreMusic = () => {
+    if (!resumeMusic || !players.every(p => p.paused)) return;
+    resumeMusic = false;
+    if (!musicOn) setMusic(true);
+  };
+  media.addEventListener("pause", restoreMusic);
+  media.addEventListener("ended", restoreMusic);
+}
+
+$$(".songs li").forEach((li, i) => {
+  const song = new Audio();
+  song.controls = true;
+  song.style.width = "100%";
+  song.addEventListener("error", () => song.remove());
+  handOffMusic(song);
+  song.src = `song${i + 1}.m4a`;
+  li.appendChild(song);
+});
+
+$$(".reward-video").forEach(handOffMusic);
+
+// Leaving a page stops whatever is playing.
+$$("[data-go], #open-finale, #preview-toggle").forEach(btn => {
+  btn.addEventListener("click", () => players.forEach(p => p.pause()));
+});
+
+/* ==========================================================
+   Preview-only shortcut (for the author)
+   ========================================================== */
+const previewToggle = $("#preview-toggle");
+if (CONFIG.showPreviewToggle) {
+  previewToggle.hidden = false;
+  previewToggle.addEventListener("click", () => {
+    [1, 2, 3].forEach(step => markSolved(step));
+    $$(".puzzle").forEach(p => p.classList.remove("locked"));
+    go("finale");
+  });
+}
+</script>
+</body>
+</html>

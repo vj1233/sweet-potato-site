@@ -552,7 +552,8 @@
 
   /* ---------- Birthday cake ---------- */
   .cake-card { text-align: center; }
-  .cake-card .btn[hidden] { display: none; }
+  .cake-card .btn[hidden],
+  .surprise .btn[hidden] { display: none; }
   .cake-art {
     display: block;
     width: min(300px, 100%);
@@ -1006,6 +1007,12 @@
       <p class="sign">Forever smiling because of you,<br>Your Erumamadu, Tomato &amp; Pumpkin 🍅🎃</p>
     </article>
 
+    <article class="paper magic surprise">
+      <h3>🎁 One more surprise for you...</h3>
+      <button class="btn" id="surprise-btn" type="button">👀 Click to see</button>
+      <video class="reward-video" id="surprise-video" src="funnyvideo.mp4" controls playsinline preload="metadata" hidden></video>
+    </article>
+
     <div class="btn-row">
       <button class="btn ghost" type="button" id="replay-btn">Replay Story</button>
       <button class="btn secondary" type="button" id="confetti-btn">More confetti</button>
@@ -1031,6 +1038,10 @@ const CONFIG = {
   // Background music: this audio file must sit next to this page.
   // If the file is missing, the built-in magical + Christmas tunes play instead.
   musicFile: "",
+
+  // Music behind the surprise video on the last page: put this file next to this page.
+  // If the file is missing, a built-in sneaky tiptoe tune plays instead.
+  surpriseMusicFile: "surprise-music.mp3",
 
   // Gift boxes on the Wishes page.
   // TODO: Replace with your own wishes for her.
@@ -1532,6 +1543,81 @@ $$(".songs li").forEach((li, i) => {
 });
 
 $$(".reward-video").forEach(handOffMusic);
+
+/* ==========================================================
+   Finale: one more surprise (funny video + its own music)
+   ========================================================== */
+const SNEAKY_TUNE = "A3:1 -:1 C4:1 -:1 E4:1 -:1 A4:2 -:2 G4:1 E4:1 -:2 D4:1 -:1 F4:1 -:1 A4:1 -:1 B4:2 -:2 E4:1 G#3:1 A3:2 -:2".split(" ");
+const surpriseVideo = $("#surprise-video");
+let surpriseSong = new Audio(CONFIG.surpriseMusicFile);
+surpriseSong.loop = true;
+surpriseSong.volume = 0.6; // keeps the video's own sound audible
+surpriseSong.addEventListener("error", () => {
+  surpriseSong = null;
+  if (!surpriseVideo.paused) startSurpriseMusic();
+});
+
+let sneakyCtx, sneakyOut, sneakyTimer;
+
+function startSurpriseMusic() {
+  if (surpriseSong) {
+    surpriseSong.play().catch(() => {});
+    return;
+  }
+  if (sneakyOut) return;
+  sneakyCtx = sneakyCtx || new (window.AudioContext || window.webkitAudioContext)();
+  sneakyCtx.resume();
+  sneakyOut = sneakyCtx.createGain();
+  sneakyOut.connect(sneakyCtx.destination);
+  let index = 0;
+  let time = sneakyCtx.currentTime + 0.05;
+  const schedule = () => {
+    while (time < sneakyCtx.currentTime + 0.5) {
+      const [note, beats] = SNEAKY_TUNE[index].split(":");
+      const length = Number(beats) * 0.2;
+      if (note !== "-") {
+        const osc = sneakyCtx.createOscillator();
+        const gain = sneakyCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = noteFrequency(note);
+        gain.gain.setValueAtTime(0.2, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + length);
+        osc.connect(gain).connect(sneakyOut);
+        osc.start(time);
+        osc.stop(time + length);
+      }
+      time += length;
+      index = (index + 1) % SNEAKY_TUNE.length;
+    }
+  };
+  schedule();
+  sneakyTimer = setInterval(schedule, 100);
+}
+
+function stopSurpriseMusic() {
+  if (surpriseSong) surpriseSong.pause();
+  clearInterval(sneakyTimer);
+  if (sneakyOut) sneakyOut.disconnect(); // also silences notes already scheduled
+  sneakyOut = null;
+}
+
+surpriseVideo.addEventListener("play", startSurpriseMusic);
+surpriseVideo.addEventListener("pause", stopSurpriseMusic);
+surpriseVideo.addEventListener("waiting", stopSurpriseMusic);
+surpriseVideo.addEventListener("playing", startSurpriseMusic);
+surpriseVideo.addEventListener("ended", () => {
+  stopSurpriseMusic();
+  if (surpriseSong) surpriseSong.currentTime = 0;
+});
+
+$("#surprise-btn").addEventListener("click", () => {
+  $("#surprise-btn").hidden = true;
+  surpriseVideo.hidden = false;
+  // Started inside the tap itself, because phones block sound that starts later.
+  startSurpriseMusic();
+  surpriseVideo.play().catch(stopSurpriseMusic);
+  surpriseVideo.scrollIntoView({ behavior: "smooth", block: "center" });
+});
 
 // Leaving a page stops whatever is playing.
 $$("[data-go], #open-finale, #preview-toggle").forEach(btn => {
